@@ -1,0 +1,11 @@
+instalar:
+        pip install pytest
+
+
+rodar:
+        pytest
+        python -m pytest
+
+
+ao rodar o pyteste ele procura arquivos que o nome começa com test_ na pasta em q foi rodado
+e procura as funçoes com nome test_ no inicio do nome e verifica se ao rodar a função o resultado é o msm do assert

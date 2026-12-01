@@ -130,6 +130,8 @@ def comprar(item_id):
 def pagina():
     return send_file("index.html")
 
-criar_banco()
-app.run(port=5001)
+
+if __name__ == "__main__":
+    criar_banco()
+    app.run(port=5001)
 
