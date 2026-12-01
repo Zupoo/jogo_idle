@@ -15,6 +15,8 @@ USADOS SEMPRE
 git add .
 git commit -m "comentario"
 git push
+git status
+
 
 desfazer um git add
 git status

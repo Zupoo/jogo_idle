@@ -1,14 +1,8 @@
 from flask import Flask, send_file
 import time
+import sqlite3
 
 app = Flask(__name__)
-
-jogo = {  # aonde estao guardados as informaçoes do jogador e esta sendo e vai sendo atualizado por outras funçoes.
-    "ouro": 10,
-    "ouro_por_segundo": 0,
-    "itens": {"peixe_palhaco": 0, "anemonas": 0, "corais": 0},
-    "ultima_coleta": time.time()
-}
 
 itens = {           #itens disponiveis no jogo e seus status, por exemplo o custo e a produção de ouro
     "peixe_palhaco": {"custo": 10, "ouro_por_segundo": 1},
@@ -16,48 +10,80 @@ itens = {           #itens disponiveis no jogo e seus status, por exemplo o cust
     "corais": {"custo": 500, "ouro_por_segundo": 50}
 }
 
-def atualizar_ouro():       # funcao q calcula a quantidade de ouro farmado des de a ultima atualização
-    jogo["ouro_por_segundo"] = 0
+def atualizar_ouro():
+    conexao = sqlite3.connect("jogo.db")
+    cursor = conexao.cursor()
+
+    cursor.execute("SELECT ouro, ultima_att FROM jogador WHERE id =1")
+    ouro, ultima_att = cursor.fetchone()
+
+    cursor.execute("SELECT item_id, quantidade FROM inventario WHERE jogador_id = 1")
+    inventario = {}
+    ouro_por_segundo = 0
+    for item_id, quantidade in cursor.fetchall():
+        inventario[item_id] = quantidade
+        ouro_por_segundo += quantidade * itens[item_id]["ouro_por_segundo"]
+
     agora = time.time()
-    segundos = agora - jogo["ultima_coleta"]
-    for item in jogo["itens"]:                  #multipicar a quantidade de itens q o jogador tem pela produção de ouro deles
-        qtd_itens = jogo["itens"][item]
-        jogo["ouro_por_segundo"] += qtd_itens * itens[item]["ouro_por_segundo"]
-    jogo["ouro"] = jogo["ouro"] + segundos * jogo["ouro_por_segundo"]
-    jogo["ultima_coleta"] = agora
+    segundos = agora - ultima_att
+    ouro = ouro + segundos * ouro_por_segundo
 
-@app.route("/status") #rota q retorna alguns status do personagem como ouro, ouro por segundo
+    cursor.execute(
+        "UPDATE jogador SET ouro = ?, ultima_att = ? WHERE id = 1",
+        (ouro, agora)
+    )
+    conexao.commit()
+    conexao.close()
+
+    return {"ouro": ouro, "ouro_por_segundo": ouro_por_segundo, "itens": inventario}
+
+
+@app.route("/status")
 def status():
-    atualizar_ouro()
-    return{
-        "ouro": round(jogo["ouro"]),
-        "ouro_por_segundo": jogo["ouro_por_segundo"],
-        "itens": jogo["itens"],
+    dados = atualizar_ouro()
+    return {
+        "ouro": round(dados["ouro"]),
+        "ouro_por_segundo": dados["ouro_por_segundo"],
+        "itens": dados["itens"],
     }
-
 
 @app.route("/loja")  
 def loja():
     return itens
 
+
+
 @app.route("/comprar/<item_id>", methods=["POST"])
 def comprar(item_id):
-    atualizar_ouro()
+    dados = atualizar_ouro()
 
     if item_id not in itens:
-        return{"comprou": False, "motivo": "item não existe"}, 404
+        return{"comprou": False, "motivo" : "item não existe"}, 404
 
     custo = itens[item_id]["custo"]
+    if dados["ouro"] >= custo:
+        dados["ouro"] -= custo
 
-    if jogo["ouro"] >= custo:
-        jogo["ouro"] -= custo
-        jogo["itens"][item_id] += 1
+        #alterando a quantidade de itens e descontando ouro gasto no banco
+        conexao = sqlite3.connect("jogo.db")
+        cursor = conexao.cursor()
+
+        cursor.execute(
+            "UPDATE jogador SET ouro = ? WHERE id = 1",
+            (dados["ouro"],)
+        )
+
+        cursor.execute(
+            "UPDATE inventario SET quantidade = quantidade + 1 WHERE item_id = ? AND jogador_id = 1",
+            (item_id,)
+        )
+
+        conexao.commit()
+        conexao.close()
         return {"comprou": True, "item": item_id}
 
     return {"comprou": False, "motivo": "ouro insuficiente"}
-
-
-
+    
 
 
 
