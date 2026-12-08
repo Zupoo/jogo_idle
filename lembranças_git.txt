@@ -22,7 +22,8 @@ desfazer um git add
 git status
 git reset
 
-
+.gitignore   #criar uma pasta com esse nome e escrever o nome do arquivo q voce n quer q va para o github (uma barra no final diz q é uma pasta em vez de um arquivo nome_pasta/)
+git rm -r --cached nome_do_arquivo    #isso apaga o arquivo do github caso ja tenha feito o commit dele (o cached é muito importante, sem ele o arquivo é excluido do pc tb)
 
 VOLTAR VERSÃO
 git log --oneline            <- lista todos os ultimos commits

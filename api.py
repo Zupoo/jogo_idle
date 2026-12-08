@@ -2,8 +2,9 @@ from flask import Flask, send_file
 import time
 import sqlite3
 
-app = Flask(__name__)
+NOME_BANCO = "jogo.db"
 
+app = Flask(__name__)
 itens = {           #itens disponiveis no jogo e seus status, por exemplo o custo e a produção de ouro
     "peixe_palhaco": {"custo": 10, "ouro_por_segundo": 1},
     "anemonas": {"custo": 100, "ouro_por_segundo": 10},
@@ -12,7 +13,7 @@ itens = {           #itens disponiveis no jogo e seus status, por exemplo o cust
 
 def criar_banco():
 
-    conexao = sqlite3.connect("jogo.db")   # abre (ou cria) o arquivo
+    conexao = sqlite3.connect(NOME_BANCO)   # abre (ou cria) o arquivo
     cursor = conexao.cursor()              # o "ponteiro" que executa comandos
 
     cursor.execute("""
@@ -50,7 +51,7 @@ def criar_banco():
 
 
 def atualizar_ouro():
-    conexao = sqlite3.connect("jogo.db")
+    conexao = sqlite3.connect(NOME_BANCO)
     cursor = conexao.cursor()
 
     cursor.execute("SELECT ouro, ultima_att FROM jogador WHERE id =1")
@@ -77,7 +78,7 @@ def atualizar_ouro():
     return {"ouro": ouro, "ouro_por_segundo": ouro_por_segundo, "itens": inventario}
 
 
-@app.route("/status")
+@app.route("/status") #registra uma rota
 def status():
     dados = atualizar_ouro()
     return {
@@ -104,7 +105,7 @@ def comprar(item_id):
         dados["ouro"] -= custo
 
         #alterando a quantidade de itens e descontando ouro gasto no banco
-        conexao = sqlite3.connect("jogo.db")
+        conexao = sqlite3.connect(NOME_BANCO)
         cursor = conexao.cursor()
 
         cursor.execute(
@@ -133,5 +134,5 @@ def pagina():
 
 if __name__ == "__main__":
     criar_banco()
-    app.run(port=5001)
+    app.run(port=5001)  #inicia o servidor
 

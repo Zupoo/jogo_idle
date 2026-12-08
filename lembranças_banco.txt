@@ -1,0 +1,5 @@
+colunas servem para coisas fixas 
+linhas servem para coisas que podem crescer em quantidade
+
+evitar mudar a estrutura da tabela
+
