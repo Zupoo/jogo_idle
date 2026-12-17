@@ -1,4 +1,5 @@
-from flask import Flask, send_file
+from flask import Flask, send_file, request
+from werkzeug.security import generate_password_hash
 import time
 import sqlite3
 
@@ -19,6 +20,8 @@ def criar_banco():
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS jogador (
             id INTEGER PRIMARY KEY,
+            usuario TEXT NOT NULL UNIQUE,
+            senha_hash TEXT NOT NULL,
             ouro REAL NOT NULL,
             ultima_att REAL NOT NULL
         )
@@ -32,17 +35,6 @@ def criar_banco():
             PRIMARY KEY (jogador_id, item_id)
         )
     """)
-
-    cursor.execute(
-        "INSERT OR IGNORE INTO jogador (id, ouro, ultima_att) VALUES (1, 10, ?)",
-        (time.time(),)
-    )
-
-    for item in ["peixe_palhaco", "anemonas", "corais"]:
-        cursor.execute(
-            "INSERT OR IGNORE INTO inventario (jogador_id, item_id, quantidade) VALUES (1, ?, 0)",
-            (item,)
-        )
 
     conexao.commit()
     conexao.close()
@@ -125,6 +117,38 @@ def comprar(item_id):
     return {"comprou": False, "motivo": "ouro insuficiente"}
     
 
+
+
+@app.route("/cadastro", methods=["POST"])
+def cadastro():
+    #request é o objeto do flask q representa o pedido q acabou de chegar
+    dados = request.get_json(silent= True) #esse parametro silent = True faz com q o flask retorne None caso o pedido n tenha JSON em vez de erro 415 direto
+    if not dados or not dados.get("usuario") or not dados.get("senha"): #o .get devolve None se a chave n exisitr , em vez de dar erro caso fizesse com dados["usuario"]
+        return {"cadastrou": False, "motivo": "usuário e senha são obrigatórios"}, 400
+
+    usuario = dados["usuario"]
+    senha_hash = generate_password_hash(dados["senha"])
+
+    conexao = sqlite3.connect(NOME_BANCO)
+    cursor = conexao.cursor()
+    try:
+        cursor.execute(
+            "INSERT INTO jogador (usuario, senha_hash, ouro, ultima_att) VALUES (?, ?, 10, ?)",
+            (usuario, senha_hash, time.time())
+        )
+    except sqlite3.IntegrityError:
+        conexao.close()
+        return {"cadastrou": False, "motivo": "usuario já existe"}, 409
+
+    jogador_id = cursor.lastrowid
+    for item in itens:
+        cursor.execute(
+            "INSERT INTO inventario (jogador_id, item_id, quantidade) VALUES (?, ?, 0)",
+            (jogador_id, item)
+        )
+    conexao.commit()
+    conexao.close()
+    return {"cadastrou": True}, 201
 
 
 @app.route("/")
