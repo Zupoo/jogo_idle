@@ -62,6 +62,7 @@ git branch                            Lista os branches
 git switch nome-da-branch             Muda para outro branch
 git switch -c nome-da-branch          Cria um branch novo e já entra nele
 git branch nome-da-branch             Cria outra branch
+git push -u origin nome-da-branch     no primeiro push da branch
 
 
 
