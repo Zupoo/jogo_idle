@@ -76,4 +76,3 @@ dir	Lista os arquivos da pasta onde você está
 
 UPDATE
 git pull        Atualiza pra como esta no github
-teste kdsahdhsahdsahdsa
