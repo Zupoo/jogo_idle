@@ -73,3 +73,7 @@ git merge nome	            Traz para o branch atual os commits do branch nome
 
 echo texto > arquivo.txt	Cria o arquivo com o texto dentro (substitui se já existir)
 dir	Lista os arquivos da pasta onde você está
+
+UPDATE
+git pull        Atualiza pra como esta no github
+teste kdsahdhsahdsahdsa
