@@ -57,15 +57,17 @@ git pull				se já tiver o projeto no computador mas quer só atualizar caso alg
 git remote -v				mostra o endereço do repositorio	
 
 
+BRANCH
 git branch                            Lista os branches
 git switch nome-da-branch             Muda para outro branch
 git switch -c nome-da-branch          Cria um branch novo e já entra nele
 git branch nome-da-branch             Cria outra branch
 
 
+
+git branch -d nome-da-branch            apaga a branch
+
 git merge nome	            Traz para o branch atual os commits do branch nome
-
-
 
 
 
