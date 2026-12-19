@@ -36,10 +36,12 @@ git revert hash/head     --> cria um novo commit desfazendo as alterações do c
 git revert --abort          --> cancela o q ficou pela metade na hora do revert
 
 
-git reset --hard hash      --> isso volta pra como era naquela versão do hash, perdendo tudo oq foi feito depois inclusive o historico
+ reset --hard hash      --> isso volta pra como era naquela versão do hash, perdendo tudo oq foi feito depois inclusive o historico
 
 
-git restore --source=hash  ---> o código volta para como estava no hash escolhido, sem alterar o histórico de commits
+ restore --source=hash  ---> o código volta para como estava no hash escolhido, sem alterar o histórico de commits
+
+git restore nome_do_arquivo  ----> volta pra como esta lpa no git
 
 
 
@@ -77,3 +79,4 @@ dir	Lista os arquivos da pasta onde você está
 
 UPDATE
 git pull        Atualiza pra como esta no github
+teste kdsahdhsahdsahdsa teste se vai ou n aparecer o kkdksakdsakdska 
