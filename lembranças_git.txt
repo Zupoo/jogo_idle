@@ -78,5 +78,6 @@ echo texto > arquivo.txt	Cria o arquivo com o texto dentro (substitui se já exi
 dir	Lista os arquivos da pasta onde você está
 
 UPDATE
-git pull        Atualiza pra como esta no github
-teste kdsahdhsahdsahdsa
+git fetch       olha oq tem de novo no github
+git status      compara
+git pull        traz do github oq eu ainda n tenho
